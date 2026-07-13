@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vishwas — MSME Credit Passport | IDBI Innovate 2026</title>
+<meta name="description" content="A portable, explainable MSME Financial Health Passport built on India's ULI/AA/GST/UPI data stack — Team Perceptron, IDBI Innovate 2026">
+<style>
+  :root{
+    --teal-dark:#0b3d38;
+    --teal:#0f6b5c;
+    --teal-mid:#127a68;
+    --teal-light:#e6f4f1;
+    --orange:#f4791f;
+    --orange-dark:#d4620f;
+    --text:#132420;
+    --muted:#5b6b66;
+    --bg:#ffffff;
+    --bg-alt:#f5faf8;
+    --border:#dde8e5;
+    --good:#1a8f5a;
+    --warn:#c9860b;
+    --bad:#c94b2c;
+    --shadow: 0 8px 24px rgba(11,61,56,0.08);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--text);
+    background:var(--bg);
+    line-height:1.55;
+  }
+  a{color:inherit;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--teal-light);color:var(--teal-dark);
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;
+    padding:6px 12px;border-radius:999px;text-transform:uppercase;
+  }
+  .badge.orange{background:#fdece0;color:var(--orange-dark);}
+
+  /* NAV */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:#ffffff;
+    border-bottom:1px solid var(--border);
+  }
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--teal-dark);text-decoration:none;}
+  .brand .mark{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg,var(--teal),var(--orange));
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;
+  }
+  .navlinks{display:flex;gap:26px;font-size:14.5px;font-weight:600;color:var(--muted);}
+  .navlinks a{text-decoration:none;}
+  .navlinks a:hover{color:var(--teal);}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--orange);color:#fff;font-weight:700;font-size:14.5px;
+    padding:10px 18px;border-radius:9px;text-decoration:none;border:none;cursor:pointer;
+    box-shadow:0 4px 14px rgba(244,121,31,0.35);
+  }
+  .btn:hover{background:var(--orange-dark);}
+  .btn.ghost{background:transparent;color:var(--teal-dark);border:1.5px solid var(--border);box-shadow:none;}
+  .btn.ghost:hover{border-color:var(--teal);}
+  .btn.sm{padding:8px 14px;font-size:13.5px;}
+
+  /* HERO */
+  header.hero{
+    background:linear-gradient(120deg,var(--teal-dark) 0%,var(--teal) 55%,#0d5c4e 100%);
+    color:#fff;position:relative;overflow:hidden;
+  }
+  header.hero::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 85% 20%, rgba(244,121,31,0.25), transparent 45%);
+  }
+  header.hero .wrap{position:relative;padding:72px 24px 56px;}
+  .hero-badges{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+  .hero-badges .badge{background:rgba(255,255,255,0.14);color:#fff;}
+  h1{font-size:44px;line-height:1.1;margin:0 0 18px;font-weight:800;letter-spacing:-0.01em;}
+  h1 span{color:#ffd8ad;}
+  .hero p.sub{font-size:18px;max-width:620px;color:#dff2ee;margin:0 0 30px;}
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:44px;}
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .stat-card{
+    background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);
+    border-radius:12px;padding:16px 18px;
+  }
+  .stat-card .num{font-size:22px;font-weight:800;color:#fff;}
+  .stat-card .lbl{font-size:12.5px;color:#c9e6de;margin-top:4px;}
+
+  section{padding:76px 0;}
+  section.alt{background:var(--bg-alt);}
+  .eyebrow{color:var(--orange-dark);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;}
+  h2{font-size:30px;margin:0 0 14px;font-weight:800;color:var(--teal-dark);letter-spacing:-0.01em;}
+  .lead{font-size:16.5px;color:var(--muted);max-width:700px;margin:0 0 40px;}
+
+  /* PROBLEM */
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  .card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:26px;box-shadow:var(--shadow);}
+  .card h3{margin:0 0 12px;font-size:17px;color:var(--teal-dark);}
+  .card ul{margin:0;padding-left:20px;color:var(--muted);font-size:14.5px;}
+  .card li{margin-bottom:8px;}
+  .card.bad{border-color:#f3d9ce;}
+  .card.good{border-color:#c9e8dc;}
+
+  /* ARCHITECTURE FLOW */
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;}
+  .flow-step{
+    flex:1;min-width:150px;background:#fff;border:1px solid var(--border);border-radius:14px;
+    padding:20px 16px;text-align:center;box-shadow:var(--shadow);position:relative;
+  }
+  .flow-step .ico{font-size:26px;margin-bottom:10px;}
+  .flow-step h4{font-size:14px;margin:0 0 6px;color:var(--teal-dark);}
+  .flow-step p{font-size:12.5px;color:var(--muted);margin:0;}
+  .flow-arrow{display:flex;align-items:center;justify-content:center;width:36px;color:var(--orange);font-size:22px;font-weight:700;flex:0 0 auto;}
+
+  /* DEMO */
+  .demo-panel{
+    background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);
+    padding:32px;
+  }
+  .profiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px;}
+  .profile-card{
+    border:2px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;
+    background:var(--bg-alt);transition:all .15s ease;
+  }
+  .profile-card:hover{border-color:var(--teal);}
+  .profile-card.active{border-color:var(--orange);background:#fff8f2;box-shadow:0 0 0 3px rgba(244,121,31,0.12);}
+  .profile-card .pname{font-weight:800;font-size:14.5px;color:var(--teal-dark);}
+  .profile-card .ptag{font-size:12px;color:var(--muted);margin-top:4px;}
+  .profile-card .pflags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;}
+  .pflag{font-size:10.5px;font-weight:700;background:var(--teal-light);color:var(--teal-dark);padding:3px 7px;border-radius:6px;}
+
+  .step-track{display:flex;gap:8px;margin-bottom:26px;}
+  .step-dot{flex:1;height:6px;border-radius:4px;background:var(--border);}
+  .step-dot.done{background:var(--teal);}
+
+  .run-row{display:flex;justify-content:center;margin-bottom:8px;}
+
+  .results{display:none;}
+  .results.show{display:block;}
+  .consent-list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 6px;}
+  .consent-item{
+    border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12.5px;
+    display:flex;align-items:center;gap:8px;color:var(--muted);background:var(--bg-alt);
+  }
+  .consent-item .dot{width:8px;height:8px;border-radius:50%;background:var(--good);flex:0 0 auto;}
+
+  .score-layout{display:grid;grid-template-columns:280px 1fr;gap:34px;margin-top:30px;align-items:start;}
+  .score-hero{text-align:center;background:var(--bg-alt);border-radius:16px;padding:26px 18px;border:1px solid var(--border);}
+  .score-num{font-size:56px;font-weight:800;color:var(--teal-dark);line-height:1;}
+  .score-band{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px;}
+  .score-band.strong{background:#e3f6ec;color:var(--good);}
+  .score-band.good{background:#e3f0f6;color:#1c6fa8;}
+  .score-band.moderate{background:#fdf2dc;color:var(--warn);}
+  .score-band.developing{background:#fbe6e0;color:var(--bad);}
+
+  .radar-wrap{display:flex;justify-content:center;margin-top:18px;}
+  .dims{margin-top:20px;text-align:left;}
+  .dim-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12.5px;}
+  .dim-row .dname{width:150px;color:var(--muted);flex:0 0 auto;}
+  .dim-bar{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+  .dim-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--orange));}
+  .dim-val{width:34px;text-align:right;font-weight:700;color:var(--teal-dark);}
+
+  .factors{margin-top:18px;}
+  .factor{
+    display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;margin-bottom:10px;font-size:13.5px;
+  }
+  .factor.pos{background:#eaf8f0;color:#146b41;}
+  .factor.neg{background:#fdeee9;color:#a13a1f;}
+  .factor .sign{font-weight:800;font-size:15px;}
+
+  .passport-card{
+    margin-top:28px;background:linear-gradient(120deg,var(--teal-dark),var(--teal-mid));
+    color:#fff;border-radius:16px;padding:26px;position:relative;overflow:hidden;
+  }
+  .passport-card::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 90% 10%, rgba(244,121,31,0.35), transparent 50%);}
+  .passport-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;}
+  .passport-top .ptitle{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#cdeee4;font-weight:700;}
+  .passport-top .pbiz{font-size:20px;font-weight:800;margin-top:4px;}
+  .qr{width:64px;height:64px;border-radius:8px;background:
+      repeating-linear-gradient(0deg,#fff 0 4px,transparent 4px 8px),
+      repeating-linear-gradient(90deg,#fff 0 4px,transparent 4px 8px);
+      background-blend-mode:screen;background-color:var(--teal-dark);
+      border:2px solid #fff;flex:0 0 auto;}
+  .passport-meta{display:flex;gap:26px;margin-top:20px;position:relative;font-size:12.5px;color:#dff2ee;}
+  .passport-meta b{display:block;color:#fff;font-size:14px;}
+  .passport-actions{margin-top:22px;display:flex;gap:12px;position:relative;}
+
+  .lender-toggle{margin-top:34px;}
+  .lender-view{
+    display:none;margin-top:18px;border:1px solid var(--border);border-radius:14px;padding:24px;background:var(--bg-alt);
+  }
+  .lender-view.show{display:block;}
+  .lender-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .lender-grid .card{margin:0;}
+  .rec-badge{display:inline-block;padding:5px 12px;border-radius:8px;font-weight:800;font-size:13px;margin-bottom:10px;}
+
+  /* USP TABLE */
+  table.usp{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);}
+  table.usp th,table.usp td{padding:14px 18px;text-align:left;font-size:13.5px;border-bottom:1px solid var(--border);}
+  table.usp th{background:var(--teal-dark);color:#fff;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;}
+  table.usp td.yes{color:var(--good);font-weight:700;}
+  table.usp td.no{color:var(--bad);}
+  table.usp tr:last-child td{border-bottom:none;}
+  table.usp tr.us{background:#fff8f2;}
+
+  /* ROADMAP */
+  .roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .phase{background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:var(--shadow);}
+  .phase .pnum{display:inline-block;background:var(--orange);color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:6px;margin-bottom:12px;}
+
+  footer{background:var(--teal-dark);color:#cdeee4;padding:40px 0;font-size:13.5px;}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+  footer a{color:#fff;text-decoration:none;font-weight:700;}
+  .src{font-size:11.5px;color:var(--muted);margin-top:6px;}
+
+  @media(max-width:900px){
+    .stat-row{grid-template-columns:repeat(2,1fr);}
+    .compare{grid-template-columns:1fr;}
+    .profiles{grid-template-columns:repeat(2,1fr);}
+    .score-layout{grid-template-columns:1fr;}
+    .consent-list{grid-template-columns:repeat(2,1fr);}
+    .roadmap{grid-template-columns:1fr;}
+    .lender-grid{grid-template-columns:1fr;}
+    h1{font-size:32px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark">V</span> Vishwas</a>
+    <div class="navlinks">
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#demo">Live Demo</a>
+      <a href="#usp">Why us</a>
+      <a href="#roadmap">Roadmap</a>
+    </div>
+    <a class="btn sm" href="#demo">Try the demo →</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-badges">
+      <span class="badge">IDBI Innovate 2026 · Track 3</span>
+      <span class="badge orange">Team Perceptron</span>
+    </div>
+    <h1>The <span>MSME Credit Passport</span><br>India's businesses can carry anywhere.</h1>
+    <p class="sub">Vishwas turns fragmented GST, UPI, Account Aggregator and EPFO data into one explainable, portable Financial Health Passport — built for IDBI Bank's underwriting, its fast-growing co-lending network, and eventually any ULI-connected lender.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#demo">▶ Run the live demo</a>
+      <a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,0.35);" href="#how">See how it works</a>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="num">₹25–30L Cr</div><div class="lbl">MSME credit gap in India (SIDBI/Deloitte)</div></div>
+      <div class="stat-card"><div class="num">14–41%</div><div class="lbl">MSMEs with formal credit access</div></div>
+      <div class="stat-card"><div class="num">₹1.1L Cr+</div><div class="lbl">Co-lending AUM, growing 35–40%/yr</div></div>
+      <div class="stat-card"><div class="num">+78% YoY</div><div class="lbl">Lenders live on RBI's ULI</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>Every alt-data lender re-builds the same score. No MSME owns theirs.</h2>
+    <p class="lead">IDBI's own problem statement is clear: rich alternate data exists (GST, UPI, AA, EPFO) but there's no unified assessment framework — leading to high rejection rates for New-to-Credit and New-to-Bank businesses. But scoring alone isn't new. What's missing is portability.</p>
+    <div class="compare">
+      <div class="card bad">
+        <h3>How it works today</h3>
+        <ul>
+          <li>Every lender (or vendor like Jocata, CRIF) builds its own siloed score from scratch</li>
+          <li>MSME re-shares the same documents and re-consents at every bank it approaches</li>
+          <li>Score lives inside one bank's system — no leverage, no shopping power for the borrower</li>
+          <li>Sub-GST-threshold micro businesses often fall through entirely — no formal data trail</li>
+          <li>Black-box models struggle to meet RBI's new explainability requirements for credit decisions</li>
+        </ul>
+      </div>
+      <div class="card good">
+        <h3>What Vishwas does instead</h3>
+        <ul>
+          <li>One explainable, multidimensional score computed once from consented alt-data</li>
+          <li>Issued as a portable "Passport" the MSME holds and re-shares via consent — not re-collected</li>
+          <li>Feeds IDBI's underwriting, its co-lending partner network, and future ULI-wide interoperability</li>
+          <li>Explicit fallback scoring path for sub-GST-threshold micro businesses using UPI + digital footprint</li>
+          <li>Every score ships with a plain-English explanation — designed for RBI's Aug-2024 Model Risk Management guidance</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="how">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>Consent in. Explainable passport out.</h2>
+    <p class="lead">Five steps, each mapped to real India Stack infrastructure that already exists today — no speculative tech.</p>
+    <div class="flow">
+      <div class="flow-step"><div class="ico">🤝</div><h4>1. Consent</h4><p>MSME grants AA-style consent to share GST, UPI, bank &amp; EPFO data</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="ico">📊</div><h4>2. Aggregate</h4><p>Pulls alt-data via GSTN, Account Aggregator &amp; UPI rails</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="ico">🧮</div><h4>3. Score</h4><p>Transparent weighted-scorecard engine computes 5-dimension Financial Health Score</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="ico">🪪</div><h4>4. Issue Passport</h4><p>Signed, shareable credential the MSME owns and controls</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="ico">🏦</div><h4>5. Consume</h4><p>IDBI underwriting, co-lending partners, future ULI lenders</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <div class="eyebrow">Live demo — not a mockup</div>
+    <h2>Pick a sample MSME and watch the passport get built</h2>
+    <p class="lead">Every number below is computed live in your browser from the selected profile's data using our transparent scoring formula — nothing here is hard-coded per profile.</p>
+
+    <div class="demo-panel">
+      <div class="profiles" id="profiles"></div>
+
+      <div class="run-row">
+        <button class="btn" id="runBtn">▶ Aggregate data &amp; generate Passport</button>
+      </div>
+
+      <div class="results" id="results">
+        <div class="step-track">
+          <div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot done"></div>
+        </div>
+
+        <h3 style="color:var(--teal-dark);margin-bottom:2px;">Step 1–2 · Consent &amp; Data Aggregation</h3>
+        <div class="consent-list" id="consentList"></div>
+
+        <h3 style="color:var(--teal-dark);margin:30px 0 2px;">Step 3 · Explainable Financial Health Score</h3>
+        <div class="score-layout">
+          <div class="score-hero">
+            <div class="score-num" id="scoreNum">0</div>
+            <div style="color:var(--muted);font-size:12.5px;">out of 100</div>
+            <div class="score-band" id="scoreBand"></div>
+            <div class="radar-wrap"><svg id="radar" width="220" height="220" viewBox="0 0 220 220"></svg></div>
+          </div>
+          <div>
+            <div class="dims" id="dims"></div>
+            <div class="factors" id="factors"></div>
+          </div>
+        </div>
+
+        <h3 style="color:var(--teal-dark);margin:30px 0 2px;">Step 4 · Passport Issuance</h3>
+        <div class="passport-card">
+          <div class="passport-top">
+            <div>
+              <div class="ptitle">Vishwas MSME Financial Health Passport</div>
+              <div class="pbiz" id="ppBiz">—</div>
+            </div>
+            <div class="qr" title="Illustrative credential marker"></div>
+          </div>
+          <div class="passport-meta">
+            <div><b id="ppScore">—</b>Health Score</div>
+            <div><b id="ppBand">—</b>Underwriting band</div>
+            <div><b id="ppId">—</b>Credential ID</div>
+            <div><b id="ppDate">—</b>Issued</div>
+          </div>
+          <div class="passport-actions">
+            <a class="btn sm" id="downloadBtn" href="#" download="vishwas-passport.json">⬇ Download Passport (JSON credential)</a>
+          </div>
+        </div>
+
+        <div class="lender-toggle">
+          <button class="btn ghost sm" id="lenderBtn">🏦 View as IDBI RM / Co-lending partner →</button>
+        </div>
+        <div class="lender-view" id="lenderView"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="usp">
+  <div class="wrap">
+    <div class="eyebrow">Why this, not another scorecard</div>
+    <h2>Ownership + explainability + distribution — together</h2>
+    <p class="lead">Alt-data scoring already exists (Jocata's SME DNA, CRIF). Vishwas isn't trying to out-model them — it changes who holds the score and what it plugs into.</p>
+    <table class="usp">
+      <tr><th>Capability</th><th>Bureau scores (CIBIL-style)</th><th>Vendor scorecards (Jocata/CRIF)</th><th>Vishwas (this build)</th></tr>
+      <tr><td>Uses GST/UPI/AA alt-data for thin-file MSMEs</td><td class="no">✕</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr class="us"><td>MSME owns &amp; re-shares the score across lenders</td><td class="no">✕</td><td class="no">✕</td><td class="yes">✓</td></tr>
+      <tr><td>Built-in explainability for RBI Model Risk Mgmt (Aug 2024)</td><td class="no">✕</td><td class="no">Varies</td><td class="yes">✓ by design</td></tr>
+      <tr class="us"><td>Fallback path for sub-GST-threshold micro businesses</td><td class="no">✕</td><td class="no">Limited</td><td class="yes">✓</td></tr>
+      <tr><td>Native routing into a bank's co-lending partner network</td><td class="no">✕</td><td class="no">✕</td><td class="yes">✓</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="wrap">
+    <div class="eyebrow">Honest scoping</div>
+    <h2>What ships now vs. what's the vision</h2>
+    <p class="lead">Cross-bank trust is a chicken-and-egg problem — we're not overclaiming day-one universal adoption.</p>
+    <div class="roadmap">
+      <div class="phase">
+        <div class="pnum">PHASE 1 · NOW</div>
+        <h3 style="margin:0 0 8px;color:var(--teal-dark);">IDBI-native</h3>
+        <p style="color:var(--muted);font-size:13.5px;">Passport powers IDBI's own underwriting (i-MSME Express) and prospect qualification for RMs. This prototype.</p>
+      </div>
+      <div class="phase">
+        <div class="pnum">PHASE 2 · POST-PILOT</div>
+        <h3 style="margin:0 0 8px;color:var(--teal-dark);">Co-lending network</h3>
+        <p style="color:var(--muted);font-size:13.5px;">Shared passport standard across IDBI's empanelled NBFC/fintech co-lending partners (₹900cr book, growing fast) — one consistent risk view instead of each partner re-scoring independently.</p>
+      </div>
+      <div class="phase">
+        <div class="pnum">PHASE 3 · VISION</div>
+        <h3 style="margin:0 0 8px;color:var(--teal-dark);">ULI-wide portability</h3>
+        <p style="color:var(--muted);font-size:13.5px;">Full interoperability across any ULI-participating lender, riding RBI's own 2026 roadmap to fuse ULI with Credit-on-UPI.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div style="font-weight:800;color:#fff;font-size:15px;">Vishwas — MSME Credit Passport</div>
+      <div>Team Perceptron · Aman Kumar Maurya · IDBI Innovate 2026, Track 3: Financial Health Score</div>
+      <div class="src">Market figures cited from SIDBI (May 2025), Deloitte, Outlook Business, CGAP/Precisa, CRISIL, MediaNama — see submission deck for full sourcing.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const profiles = [
+  {
+    id:'priya', name:"Priya's Textile Boutique", owner:"Priya Sharma",
+    tag:"Women-owned · Retail", flags:["NTC","No GST (sub-threshold)"],
+    gstRegistered:false, monthlyUpi:185000, upiVolatility:0.18,
+    vintageMonths:34, gstFilingRegularity:null, emiBurden:0.05,
+    digitalFootprint:0.70, sectorRisk:0.85
+  },
+  {
+    id:'ramesh', name:"Ramesh Auto Spares", owner:"Ramesh Yadav",
+    tag:"Manufacturing/Trade", flags:["NTB","GST-registered"],
+    gstRegistered:true, monthlyUpi:420000, upiVolatility:0.32,
+    vintageMonths:96, gstFilingRegularity:0.75, emiBurden:0.22,
+    digitalFootprint:0.40, sectorRisk:0.90
+  },
+  {
+    id:'greenfresh', name:"GreenFresh Foods", owner:"Anjali Verma",
+    tag:"Agri-processing", flags:["NTC","Thin-file"],
+    gstRegistered:true, monthlyUpi:610000, upiVolatility:0.12,
+    vintageMonths:58, gstFilingRegularity:0.95, emiBurden:0.10,
+    digitalFootprint:0.55, sectorRisk:0.95
+  },
+  {
+    id:'suresh', name:"Suresh Hardware Mart", owner:"Suresh Patil",
+    tag:"Retail", flags:["NTC","High informal debt"],
+    gstRegistered:true, monthlyUpi:260000, upiVolatility:0.45,
+    vintageMonths:18, gstFilingRegularity:0.55, emiBurden:0.38,
+    digitalFootprint:0.30, sectorRisk:0.80
+  }
+];
+
+let selected = profiles[0];
+
+function renderProfiles(){
+  const el = document.getElementById('profiles');
+  el.innerHTML = profiles.map(p => `
+    <div class="profile-card ${p.id===selected.id?'active':''}" data-id="${p.id}">
+      <div class="pname">${p.name}</div>
+      <div class="ptag">${p.tag}</div>
+      <div class="pflags">${p.flags.map(f=>`<span class="pflag">${f}</span>`).join('')}</div>
+    </div>
+  `).join('');
+  el.querySelectorAll('.profile-card').forEach(c=>{
+    c.addEventListener('click', ()=>{
+      selected = profiles.find(p=>p.id===c.dataset.id);
+      renderProfiles();
+      document.getElementById('results').classList.remove('show');
+      document.getElementById('lenderView').classList.remove('show');
+    });
+  });
+}
+renderProfiles();
+
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+
+function computeScore(p){
+  // Dimension 1: Cash Flow Stability (weight 30)
+  const cashFlow = clamp((1 - p.upiVolatility) * 100 * (0.7 + p.sectorRisk*0.3), 0, 100);
+
+  // Dimension 2: Compliance Health (weight 25) — fallback path for non-GST MSMEs
+  let compliance;
+  if(p.gstRegistered && p.gstFilingRegularity !== null){
+    compliance = p.gstFilingRegularity * 100;
+  } else {
+    // fallback: digital footprint + inflow consistency, capped lower (max 70)
+    compliance = clamp((p.digitalFootprint*60 + (1-p.upiVolatility)*40), 0, 70);
+  }
+
+  // Dimension 3: Vintage & Digital Footprint (weight 15)
+  const vintageScore = clamp((p.vintageMonths/60)*100, 0, 100);
+  const vintage = vintageScore*0.5 + p.digitalFootprint*100*0.5;
+
+  // Dimension 4: Debt Behaviour (weight 20)
+  const debt = clamp(100 - p.emiBurden*250, 0, 100);
+
+  // Dimension 5: Sector Risk Adjustment (weight 10)
+  const sector = p.sectorRisk*100;
+
+  const weights = {cashFlow:0.30, compliance:0.25, vintage:0.15, debt:0.20, sector:0.10};
+  const dims = {cashFlow, compliance, vintage, debt, sector};
+  const composite = Object.keys(dims).reduce((sum,k)=> sum + dims[k]*weights[k], 0);
+
+  return {composite: Math.round(composite), dims, weights};
+}
+
+function bandFor(score){
+  if(score>=80) return {label:'Strong — fast-track eligible', cls:'strong'};
+  if(score>=65) return {label:'Good — standard underwriting', cls:'good'};
+  if(score>=50) return {label:'Moderate — manual review', cls:'moderate'};
+  return {label:'Developing — inclusion pathway', cls:'developing'};
+}
+
+const dimLabels = {
+  cashFlow:'Cash Flow Stability', compliance:'Compliance Health',
+  vintage:'Vintage & Digital Footprint', debt:'Debt Behaviour', sector:'Sector Risk Adj.'
+};
+
+function factorText(p, dims, key, positive){
+  const templates = {
+    cashFlow: positive
+      ? `Stable monthly UPI inflows with low volatility (±${Math.round(p.upiVolatility*100)}%)`
+      : `Volatile cash flow pattern (±${Math.round(p.upiVolatility*100)}% swings month to month)`,
+    compliance: p.gstRegistered
+      ? (positive ? `Consistent GST filing history (${Math.round(p.gstFilingRegularity*100)}% on-time)`
+                  : `Irregular statutory filings (${Math.round(p.gstFilingRegularity*100)}% on-time)`)
+      : `Below GST threshold — scored via fallback UPI + digital-footprint signals`,
+    vintage: positive
+      ? `Established operating history (${p.vintageMonths} months) with digital presence`
+      : `Limited operating history (${p.vintageMonths} months) — still building track record`,
+    debt: positive
+      ? `Low existing debt burden (${Math.round(p.emiBurden*100)}% of monthly inflow)`
+      : `High existing EMI burden (${Math.round(p.emiBurden*100)}% of monthly inflow)`,
+    sector: positive ? `Operating in a relatively lower-risk sector segment`
+                      : `Sector carries elevated baseline risk — adjusted accordingly`
+  };
+  return templates[key];
+}
+
+function drawRadar(dims){
+  const svg = document.getElementById('radar');
+  const keys = Object.keys(dims);
+  const cx=110, cy=110, maxR=85;
+  const n = keys.length;
+  let poly = [], gridPolys = [];
+  for(let ring=1; ring<=4; ring++){
+    let pts=[];
+    for(let i=0;i<n;i++){
+      const ang = -Math.PI/2 + i*(2*Math.PI/n);
+      const r = maxR*(ring/4);
+      pts.push(`${cx+r*Math.cos(ang)},${cy+r*Math.sin(ang)}`);
+    }
+    gridPolys.push(pts.join(' '));
+  }
+  keys.forEach((k,i)=>{
+    const ang = -Math.PI/2 + i*(2*Math.PI/n);
+    const r = maxR*(clamp(dims[k],0,100)/100);
+    poly.push(`${cx+r*Math.cos(ang)},${cy+r*Math.sin(ang)}`);
+  });
+  let labels='';
+  keys.forEach((k,i)=>{
+    const ang = -Math.PI/2 + i*(2*Math.PI/n);
+    const lx = cx+(maxR+22)*Math.cos(ang);
+    const ly = cy+(maxR+14)*Math.sin(ang);
+    labels += `<text x="${lx}" y="${ly}" font-size="8.5" fill="#5b6b66" text-anchor="middle">${dimLabels[k].split(' ')[0]}</text>`;
+  });
+  svg.innerHTML = `
+    ${gridPolys.map(p=>`<polygon points="${p}" fill="none" stroke="#dde8e5" stroke-width="1"/>`).join('')}
+    <polygon points="${poly.join(' ')}" fill="rgba(15,107,92,0.25)" stroke="#0f6b5c" stroke-width="2"/>
+    ${labels}
+  `;
+}
+
+document.getElementById('runBtn').addEventListener('click', ()=>{
+  const p = selected;
+  const {composite, dims, weights} = computeScore(p);
+  const band = bandFor(composite);
+
+  // Consent list
+  const sources = p.gstRegistered
+    ? ['GST Returns (GSTN)','UPI Transaction History','Bank Statements (AA)','EPFO Records']
+    : ['UPI Transaction History','Bank Statements (AA)','Digital Footprint Signals','GST — N/A (sub-threshold)'];
+  document.getElementById('consentList').innerHTML = sources.map(s=>`
+    <div class="consent-item"><span class="dot"></span>${s} — consented</div>
+  `).join('');
+
+  document.getElementById('scoreNum').textContent = composite;
+  document.getElementById('scoreBand').textContent = band.label;
+  document.getElementById('scoreBand').className = 'score-band ' + band.cls;
+
+  document.getElementById('dims').innerHTML = Object.keys(dims).map(k=>`
+    <div class="dim-row">
+      <div class="dname">${dimLabels[k]} (${Math.round(weights[k]*100)}%)</div>
+      <div class="dim-bar"><span style="width:${clamp(dims[k],0,100)}%;"></span></div>
+      <div class="dim-val">${Math.round(dims[k])}</div>
+    </div>
+  `).join('');
+
+  drawRadar(dims);
+
+  // Top factors: rank by weight*(score-50)
+  const contrib = Object.keys(dims).map(k=>({k, c: weights[k]*(dims[k]-50)}));
+  contrib.sort((a,b)=>b.c-a.c);
+  const positives = contrib.filter(x=>x.c>0).slice(0,2);
+  const negatives = contrib.filter(x=>x.c<0).slice(-1);
+  let factorsHtml = '';
+  positives.forEach(f=>{
+    factorsHtml += `<div class="factor pos"><span class="sign">+</span><span>${factorText(p, dims, f.k, true)}</span></div>`;
+  });
+  negatives.forEach(f=>{
+    factorsHtml += `<div class="factor neg"><span class="sign">–</span><span>${factorText(p, dims, f.k, false)}</span></div>`;
+  });
+  document.getElementById('factors').innerHTML = factorsHtml;
+
+  // Passport
+  const credId = 'VSH-' + p.id.toUpperCase() + '-' + Math.random().toString(36).slice(2,8).toUpperCase();
+  const issueDate = new Date().toISOString().slice(0,10);
+  document.getElementById('ppBiz').textContent = p.name;
+  document.getElementById('ppScore').textContent = composite + '/100';
+  document.getElementById('ppBand').textContent = band.label.split(' — ')[0];
+  document.getElementById('ppId').textContent = credId;
+  document.getElementById('ppDate').textContent = issueDate;
+
+  const credential = {
+    "@context": "https://www.w3.org/2018/credentials/v1",
+    "type": ["VerifiableCredential","MSMEFinancialHealthPassport"],
+    "issuer": "did:vishwas:idbi-innovate-prototype",
+    "issuanceDate": issueDate,
+    "credentialSubject": {
+      "businessName": p.name, "owner": p.owner, "segment": p.tag,
+      "healthScore": composite, "band": band.label,
+      "dimensions": dims,
+    },
+    "note": "Illustrative prototype credential for IDBI Innovate 2026 — not a cryptographically verified production credential.",
+    "credentialId": credId
+  };
+  const blob = new Blob([JSON.stringify(credential,null,2)], {type:'application/json'});
+  document.getElementById('downloadBtn').href = URL.createObjectURL(blob);
+  document.getElementById('downloadBtn').download = `vishwas-passport-${p.id}.json`;
+
+  // Lender view
+  const recBand = composite>=80 ? {t:'✓ Fast-track approve', c:'#e3f6ec', tc:'#146b41'}
+                 : composite>=65 ? {t:'✓ Standard sanction path', c:'#e3f0f6', tc:'#1c6fa8'}
+                 : composite>=50 ? {t:'⚠ Manual review recommended', c:'#fdf2dc', tc:'#8a5b06'}
+                 : {t:'↻ Route to inclusion pathway / co-lending partner', c:'#fbe6e0', tc:'#a13a1f'};
+  document.getElementById('lenderView').innerHTML = `
+    <div class="lender-grid">
+      <div class="card">
+        <span class="rec-badge" style="background:${recBand.c};color:${recBand.tc};">${recBand.t}</span>
+        <h3>IDBI RM Dashboard view</h3>
+        <ul>
+          <li>Suggested product: ${p.emiBurden<0.15 ? 'Working Capital Loan' : 'Term Loan with structured EMI'}</li>
+          <li>Indicative ticket size: ₹${(p.monthlyUpi*3).toLocaleString('en-IN')} – ₹${(p.monthlyUpi*6).toLocaleString('en-IN')}</li>
+          <li>Explainability report attached for underwriter sign-off (RBI Model Risk compliant)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Co-lending partner routing</h3>
+        <ul>
+          <li>Passport shared with empanelled NBFC/fintech partners via consent — no re-collection of documents</li>
+          <li>Shared risk view standardises underwriting across IDBI's co-lending book</li>
+          <li>Continuous re-scoring on refreshed consent acts as an early-warning signal if health score drifts down</li>
+        </ul>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+document.getElementById('lenderBtn').addEventListener('click', ()=>{
+  document.getElementById('lenderView').classList.toggle('show');
+});
+</script>
+</body>
+</html>
